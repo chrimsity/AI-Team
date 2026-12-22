@@ -1,0 +1,33 @@
+# Private inputs, runs and notes. Keep only the synthetic exercise.
+/inbox/*
+!/inbox/.gitkeep
+/runs/*
+!/runs/2026-12-21-sales/
+/runs/2026-12-21-sales/*
+!/runs/2026-12-21-sales/task.md
+!/runs/2026-12-21-sales/report.md
+!/runs/2026-12-21-sales/review.md
+!/runs/2026-12-21-sales/notes.md
+!/runs/2026-12-21-sales/status.json
+/knowledge/*
+!/knowledge/任务验收.md
+!/knowledge/证据核查.md
+
+# Generated snapshots may include private reports.
+/工作台.html
+/任务索引.md
+/.board/*.lock
+.obsidian/
+.DS_Store
+.env*
+*.pem
+*.key
+*.p12
+*.log
+*credentials*.json
+secrets.*
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+*.zip

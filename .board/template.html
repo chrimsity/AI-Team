@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AI Team · 团队工作台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192e2b;--dim:#64766f;--sea:#146856;--fog:#e3f1ea;--rule:#dfe6df;--snow:#f4f6f2;--pine:#143531}
+body{margin:0;background:var(--snow);color:var(--ink);font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}button:not(:disabled):hover{filter:brightness(.91)}
+:focus-visible{outline:3px solid #e49350;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.row,.btn,.nav,.role,.space,.pill,.find,.who{display:flex;align-items:center;gap:10px}.space{justify-content:space-between}
+aside{position:fixed;inset:0 auto 0 0;width:212px;background:var(--pine);color:#ecf4ee;display:flex;flex-direction:column;padding:29px 18px 22px;overflow:auto}
+.logo{font:600 23px/1.4 -apple-system,sans-serif;letter-spacing:-.7px;padding:0 11px 32px;gap:12px}
+.logo svg{width:34px;height:34px;color:#c0eeb5;stroke-width:3.7}
+.nav,.role{width:100%;padding:12px 14px;border-radius:9px;gap:13px;font-weight:500;text-align:left}
+.nav{color:#c6d9d1;margin:3px 0}
+.nav.on{background:#31564d;color:white}
+.nav:hover,.role:hover{background:#2b5047}
+.cap{font-size:12px;color:#abc2b9;border-top:1px solid #36534b;margin:28px 10px 12px;padding-top:22px;letter-spacing:1.5px}
+.role{color:#e2ede5;padding:9px 10px;font-size:13px}
+.avatar{display:grid;place-items:center;border-radius:50%;width:30px;height:30px;background:#c4ebce;color:#1b5348;font:600 12px system-ui}
+.role:nth-child(2) .avatar{background:#c9dced;color:#2d556d}.role:nth-child(3) .avatar{background:#f5d7ae;color:#755031}.role:nth-child(4) .avatar{background:#d4cfea;color:#534875}.role:nth-child(5) .avatar{background:#e6ecb8;color:#575f23}
+.tail{margin-top:auto;padding:36px 10px 0;color:#b3cbbf;font-size:12px}
+main{margin-left:212px;padding:32px 3.25vw 55px;max-width:1750px}
+h1,h2,h3,h4,p{margin:0}h1{font-size:28px;letter-spacing:-.8px;line-height:1.4}h2{font-size:21px;line-height:1.5}h3{font-size:19px;line-height:1.55}h4{font-size:16px}
+.muted,small{color:var(--dim);font-size:12px}.sub{color:var(--dim);font-size:13px;margin-top:5px}
+.btn{padding:10px 16px;border-radius:9px;font-weight:500;background:white;border:1px solid var(--rule);white-space:nowrap;justify-content:center}
+.primary{background:var(--sea);color:white;border-color:var(--sea)}
+#summary{margin:26px 0 24px;display:grid;grid-template-columns:repeat(4,1fr);border-radius:14px;background:white;border:1px solid var(--rule);padding:18px 0}
+.stat{padding:0 1.7vw;text-align:left;border-right:1px solid var(--rule);display:flex;align-items:center;gap:14px}.stat:last-child{border:0}
+.stat i{display:grid;place-items:center;width:42px;height:42px;color:var(--sea);background:var(--fog);border-radius:13px}
+.stat i svg{height:21px;width:21px}.stat:nth-child(2) i{color:#936326;background:#fbefda}.stat:nth-child(3) i{color:#476b9b;background:#e9eff8}.stat:nth-child(4) i{color:#75608c;background:#f1ebf6}
+.stat b{font:600 25px/1.2 system-ui;font-variant-numeric:tabular-nums;display:block}
+#grid{display:grid;grid-template-columns:minmax(242px,27%) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:white;border:1px solid var(--rule);border-radius:15px;overflow:hidden}
+.list{padding:18px 14px;min-width:0}
+.find{padding:9px 12px;background:var(--snow);border:1px solid #e7eae5;color:var(--dim);border-radius:9px}
+input,textarea,select{padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:#fcfdfb;width:100%}
+.find input{min-width:0;background:none;padding:0;border:none;font-size:13px}
+.filters{display:flex;flex-wrap:wrap;gap:5px;margin:14px 0 18px}
+.filters button{color:var(--dim);font-size:12px;padding:4px 10px;border-radius:7px}
+.filters .selected{color:var(--sea);background:var(--fog);font-weight:600}
+.item{display:block;width:100%;text-align:left;padding:14px;border-radius:10px;border:1px solid transparent;margin:6px 0;overflow-wrap:anywhere}
+.item:hover{background:#f5f7f4}.item.chosen{border-color:#aacfbf;background:#eff8f2;box-shadow:inset 3px 0 var(--sea)}
+.item b{display:block;margin:7px 0;font-size:14px;font-weight:600}
+.item small{display:block}.item .space{font-size:12px}
+.tag{font-size:12px;border-radius:6px;background:#f4eee3;color:#875f2d;padding:2px 8px;white-space:nowrap}
+.tag.biz,.pill{background:var(--fog);color:var(--sea)}
+.pill{font-size:12px;border-radius:20px;gap:4px;padding:4px 10px;white-space:nowrap}.pill svg{width:15px;height:15px}
+.warn{color:#825e1e;background:#f9efd8}
+.item .date{color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}
+.tip{border-top:1px solid var(--rule);margin:22px 6px 0;padding:16px 2px 0;font-size:12px;color:var(--dim)}
+.detail{min-width:0}.head{padding:23px 27px 0}
+.head h2{overflow-wrap:anywhere}
+.meta{margin-top:8px;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--dim)}
+.tabs{margin:18px 0 0;gap:25px;flex-wrap:wrap}
+.tabs button{padding:6px 0 12px;position:relative;font-size:14px;color:var(--dim)}
+.tabs .active{color:var(--sea);font-weight:600;box-shadow:inset 0 -3px var(--sea)}
+#doc{border-top:1px solid var(--rule);padding:23px 27px;overflow-wrap:anywhere;line-height:1.88}
+#doc h3{margin:0 0 10px}#doc h4{margin:20px 0 8px}#doc p{margin:9px 0;color:#354d47}strong{font-weight:600;color:var(--ink)}
+.scroll{overflow:auto;margin:18px 0;border:1px solid var(--rule);border-radius:10px}
+table{border-collapse:collapse;font-size:13px;line-height:1.65;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:11px 12px;text-align:left;vertical-align:top;min-width:74px}
+td{border-top:1px solid var(--rule)}th{background:#f4f7f3;font-weight:500;color:var(--dim)}
+#doc.sales td,#doc.sales th{white-space:nowrap;text-align:right;min-width:0}
+#doc.sales tr:last-child{background:#f0f7f1}
+#doc.sales td:first-child,#doc.sales th:first-child{text-align:left}
+.ref{color:var(--sea);text-decoration:underline;text-underline-offset:3px;font-size:inherit;text-align:left}
+.empty{padding:28px 12px;color:var(--dim);text-align:center}
+dialog{width:min(540px,94vw);border:none;border-radius:18px;padding:25px 29px;box-shadow:0 32px 90px #00191433;color:var(--ink)}
+dialog::backdrop{background:#0c29256b;backdrop-filter:blur(3px)}
+dialog p,dialog label{display:block;margin:14px 0 5px}dialog textarea{resize:vertical;display:block;margin-bottom:12px}
+dialog .btn{margin-top:18px}.close{font-size:23px;width:32px;color:var(--dim)}.who{padding:14px 0;border-bottom:1px solid var(--rule);align-items:start}.who b{min-width:78px}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--pine);color:white;padding:10px 17px;border-radius:10px;z-index:100}
+#toast:empty{display:none}
+@media(max-width:1130px){aside{width:180px;padding-inline:12px}main{margin-left:180px;padding:25px 20px}.head,#doc{padding-inline:18px}#grid{gap:14px;grid-template-columns:224px minmax(0,1fr)}.stat{gap:10px}.stat i{width:36px;height:36px}.list{padding:13px 10px}td,th{padding:9px 7px}}
+@media(max-width:930px){aside{width:100%;position:static;flex-direction:row;align-items:center;justify-content:space-between;padding:12px 16px;gap:6px}.logo{font-size:19px;padding:0}.logo svg{width:27px}.nav{width:auto;padding:9px;font-size:13px;gap:5px}.cap,#roles,.tail{display:none}main{margin-left:0;padding:22px 16px}.stat{justify-content:center}.tabs{gap:17px}#grid{grid-template-columns:210px minmax(0,1fr)}}
+@media(max-width:730px){#grid{display:block}.detail{margin-top:14px}#summary{margin:16px 0;padding:12px 0}.stat{display:block;text-align:center}.stat i,.nav svg,.tip{display:none}.stat b{font-size:21px}.stat small{font-size:11px}.list{padding:12px 14px}.filters{margin:10px 0}.item{margin:0;padding:10px}.item b{margin:4px 0}#items{max-height:220px;overflow:auto}.nav{white-space:nowrap;font-size:12px;padding:7px}.logo{gap:6px;font-size:16px;white-space:nowrap}.logo svg{width:22px}aside{padding:12px 8px}.sub{font-size:11px}h1{font-size:24px}h2{font-size:18px}.btn{font-size:13px;padding:9px}.tabs{gap:13px}.tabs button{font-size:13px}.head,#doc{padding:16px}.head{padding-bottom:0}.head>.space{align-items:flex-start}.head h2{font-size:17px}.meta{gap:8px}#doc h3{font-size:17px}.who{display:block}.who b{display:block;margin-bottom:4px}}
+#live:empty{display:none}
+#live{margin-top:22px;border:1px solid #cbded5;background:#fafffc;border-radius:14px;padding:15px 20px}
+#live .dot{width:9px;height:9px;background:#21856d;border-radius:50%;box-shadow:0 0 0 4px #e0f1e8}
+#live .red{background:#bb532e;box-shadow:none}
+#live .bar{flex-wrap:wrap}
+#live .row{flex-wrap:wrap}
+#live small{line-height:1.6}
+#live .job{padding-top:11px;margin-top:10px;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+#live .job .ref{max-width:70%;font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+#live .ref,.cancel{font-size:13px}.cancel{color:#a34c35}
+#live .job small{display:block;margin-top:3px}
+#live .trace{font-size:12px;margin-top:6px;color:var(--dim)}
+#live details summary{cursor:pointer;font-size:12px;color:var(--sea);margin-top:8px}
+#live .row .ref{white-space:nowrap}
+#live .msg{margin-top:8px;color:#974f32}
+#notifyCheck,#approval{width:auto;vertical-align:middle;accent-color:var(--sea)}
+#submitJob{width:100%}
+#formError{color:#a24b37}
+@media(max-width:730px){#live{padding:12px 15px}#live .bar{gap:8px}.job .space{flex-wrap:wrap}}
+#wxBox input[type=checkbox]{width:auto;accent-color:var(--sea)}
+#wxBox label[hidden]{display:none}#wxBox label{font-size:14px}#wxError{color:#a54a29}
+.wxCode{background:var(--fog);color:var(--sea);padding:15px;border-radius:9px;overflow-wrap:anywhere;font:600 15px/1.8 ui-monospace,monospace}
+</style>
+<aside>
+<div class="logo row"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 25 15 6q3-4 6 0l11 19M9 31l9-16 9 16M3 31h30"/></svg>AI Team</div>
+<button class="nav on" data-nav="tasks">任务看板</button>
+<button class="nav" data-nav="notes">共享知识</button>
+<button class="nav" data-nav="team">团队分工</button>
+<div class="cap">角色职责</div><div id="roles"></div>
+<div class="tail">本地工作区　·　v4.0<br><button id="how" style="margin-top:8px;color:white">如何更新工作台 ↗</button></div>
+</aside>
+<main>
+<header class="space"><div><h1 id="headline">任务看板</h1><button class="sub" id="time"></button></div><button class="btn primary" id="compose">＋　拟定任务</button></header>
+<section id="live"></section><section id="summary"></section>
+<section id="grid">
+<div class="panel list"><label class="find" id="find"><input id="query" type="search" aria-label="搜索" placeholder="搜索任务和正文"></label>
+<div class="filters" id="filters"></div><div id="items"></div><div class="tip" id="tip"></div></div>
+<div class="panel detail"><div class="head" id="heading"></div><article id="doc"></article></div>
+</section>
+</main>
+<dialog id="modal"><div class="space"><h2 id="dialogTitle"></h2><button class="close" aria-label="关闭">×</button></div><div id="content"></div></dialog>
+<div id="toast" role="status"></div>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>
+const $=id=>document.getElementById(id), D=JSON.parse($('data').textContent);
+const e=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const icons=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14','M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21v-2q0-5 8-5t8 5v2M18 4q5 4 0 8M20 15l2 3','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6','M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6'];
+const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>';
+const desc=['确认目标、选择材料、协调分工，整合结论并交付。','定位一手来源，核对口径、缺失项和资料局限。','从原始材料独立计算，给出可复现的步骤和成果。','先独立核实关键结论，再检查草稿中的偏差和过度推断。','提取可复用的方法，记录适用条件和来源，提出去重建议。'];
+const titles=['任务看板','共享知识','团队分工'], navs=[...document.querySelectorAll('.nav')];
+let mode=0,filter='全部',selection=0,tab='report',timer;
+const audit=t=>['已取消','已中断','失败'].includes(t.state)&&t.review==='待审'?'未审核':t.review==='通过'?'审核通过':t.review==='自检'?'仅自检':t.review;
+const checks=t=>!['已取消','已中断','失败','排队中','进行中','待开始'].includes(t.state)&&['待审','需修正','证据不足','自检'].includes(t.review);
+function drawStats(){
+const stats=[['全部任务',D.tasks.length,0],['待复核',D.tasks.filter(checks).length,3],['审核通过',D.tasks.filter(t=>t.review==='通过').length,4],['共享笔记',D.notes.length,1]];
+$('summary').innerHTML=stats.map(([name,n,g],i)=>'<button class="stat" data-stat="'+i+'"><i>'+icon(g)+'</i><span><small>'+name+'</small><b>'+n+'</b></span></button>').join('');
+}
+drawStats();
+$('time').textContent='本地快照 · '+D.stamp+'　实时调度入口说明 ↗';
+$('find').insertAdjacentHTML('afterbegin',icon(5));
+$('roles').innerHTML=D.roles.map((r,i)=>'<button class="role" data-role="'+i+'"><span class="avatar">'+['管','研','执','审','知'][i]+'</span>'+r+'</button>').join('');
+navs.forEach((n,i)=>{n.insertAdjacentHTML('afterbegin',icon(i));n.onclick=()=>go(i)});
+function modal(title,body){$('dialogTitle').textContent=title;$('content').innerHTML=body;if(!$('modal').open)$('modal').showModal()}
+$('modal').querySelector('.close').onclick=()=>$('modal').close();
+$('time').onclick=$('how').onclick=()=>modal('打开实时调度中心','<p>双击项目中的「启动调度中心.command」或在启动菜单选 6。实时工作台支持提交、跟踪、取消任务和开启桌面通知。</p><p>当前为离线快照。在项目中双击「启动团队.command」后选 5，或在项目根目录运行 <code>python3 board.py</code>。刷新本页即可查看新快照。</p><p>任务进度取自各任务目录的 status.json，角色记录由主管填写。</p><p>网页包含任务文档和共享笔记的副本。请妥善保管，勿转发含敏感信息的版本。</p>');
+function toast(msg){$('toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3200)}
+function go(i,f='全部',idx=0){mode=i;filter=f;selection=idx;tab='report';$('query').value='';paint()}
+function paint(){
+ navs.forEach((n,i)=>n.classList.toggle('on',mode===i));$('headline').textContent=titles[mode];
+ $('query').placeholder=['搜索任务和正文','搜索共享知识','搜索角色'][mode];
+ $('tip').textContent=['选择任务查看交付物。分工记录来自最近一次保存的进度。','这里只列出 knowledge 文件夹内的共享笔记。单次任务的方法建议需确认后归档。','角色按任务调用。打开角色查看职责和实际参与记录。'][mode];
+ const filters=mode?[]:['全部','业务','演练','未分类','待复核','审核通过'];
+ $('filters').innerHTML=filters.filter(f=>!['未分类','待复核','审核通过'].includes(f)||filter===f||D.tasks.some(t=>t.kind===f)).map(f=>'<button class="'+(f===filter?'selected':'')+'" data-filter="'+f+'">'+f+'</button>').join('');
+ let hits=[],q=$('query').value.trim().toLowerCase();
+ let arr=mode===0?D.tasks:mode===1?D.notes:D.roles;
+ $('items').innerHTML=arr.map((t,i)=>{
+   let text=mode===0?[t.title,t.id,t.kind,t.date,t.review,t.state,...Object.values(t.docs).map(p=>D.pages[p]),...Object.values(t.roles)].join(' '):mode===1?t.title+D.pages[t.page]:t+desc[i];
+   if(!text.toLowerCase().includes(q))return '';
+   if(!mode && !(filter==='全部'||filter===t.kind||(filter==='审核通过'&&t.review==='通过')||(filter==='待复核'&&checks(t))))return '';
+   hits.push(i);
+   return '<button class="item" data-item="'+i+'">'+(mode===0?'<div class="space"><span class="tag '+(t.kind==='业务'?'biz':'')+'">'+t.kind+'</span><span class="date">'+e(t.date)+'</span></div><b>'+e(t.title)+'</b><small>'+t.state+'　·　'+audit(t)+'</small>':mode===1?'<b>'+e(t.title)+'</b><small>共享笔记　↗</small>':'<b>'+t+'</b><small>'+D.tasks.filter(k=>k.roles[t]).length+' 条参与记录</small>')+'</button>'
+ }).join('');
+ if(!hits.includes(selection)){selection=hits[0];tab='report'}
+ $('heading').innerHTML='';$('doc').className='';
+ if(!hits.length){$('items').innerHTML='<div class="empty">没有匹配的记录</div>';$('doc').innerHTML='<div class="empty">当前范围内没有结果。<br><button class="ref" data-clear="1">清除筛选</button></div>';return}
+ $('items').querySelector('[data-item="'+selection+'"]').classList.add('chosen');
+ const t=arr[selection];
+ if(mode===1){$('doc').innerHTML=D.pages[t.page];return}
+ if(mode===2){
+ $('heading').innerHTML='<h2>'+t+'</h2><p class="sub">'+desc[selection]+'</p><br>';
+ $('doc').innerHTML='<h4>参与记录</h4>'+(D.tasks.map((k,i)=>k.roles[t]?'<p><button class="ref" data-task="'+i+'">'+e(k.title)+'</button>　'+e(k.roles[t])+'</p>':'').join('')||'<p>暂无记录</p>');return}
+ const keys=Object.keys(t.docs).filter(k=>t.docs[k]).concat('roles');
+ if(!keys.includes(tab))tab=keys[0];
+ $('heading').innerHTML='<div class="space"><h2>'+e(t.title)+'</h2><span class="pill '+(t.review!=='通过'?'warn':'')+'">'+icon(t.review==='通过'?4:3)+audit(t)+'</span></div><div class="row meta"><span>'+e(t.date)+'</span> / <span>'+t.kind+'</span> / <span>'+t.state+'</span> / <button class="ref" data-tab="roles">'+Object.keys(t.roles).length+' 个角色有记录</button></div>'+(t.stage?'<p class="sub">'+e(t.stage)+'</p>':'')+'<div class="row tabs">'+keys.map(k=>'<button data-tab="'+k+'" class="'+(k===tab?'active':'')+'">'+(D.labels[k]||'分工')+'</button>').join('')+'</div>';
+ $('doc').className=t.id==='2026-12-21-sales'&&tab==='report'?'sales':'';
+ $('doc').innerHTML=tab==='roles'?D.roles.map(r=>'<div class="who"><b>'+r+'</b><span>'+e(t.roles[r]||'未记录')+'</span></div>').join(''):D.pages[t.docs[tab]];
+}
+$('query').oninput=paint;
+document.addEventListener('click',ev=>{
+ let btn=ev.target.closest('button'); if(!btn)return;
+ let a=btn.dataset;
+ if(a.stat!==undefined)go(a.stat==='3'?1:0,['全部','待复核','审核通过','全部'][a.stat]);
+ if(a.role!==undefined)go(2,'全部',+a.role);
+ if(a.item!==undefined){selection=+a.item;tab='report';paint()}
+ if(a.tab){tab=a.tab;paint()}
+ if(a.clear)go(mode);
+ if(a.task!==undefined)go(0,'全部',+a.task);
+ if(a.filter){filter=a.filter;tab='report';paint()}
+ if(a.ref!==undefined){
+   if(Object.hasOwn(D.pages,a.ref))modal('资料预览','<div id="docPreview">'+D.pages[a.ref]+'</div>');
+   else if($('modal').open)modal('项目资料','<p>请在项目文件夹查阅原件。</p>');
+   else toast('此文件未收录，请在项目中查看原件。');
+ }
+});
+$('compose').onclick=()=>{
+ modal('拟定团队任务','<p class="muted">在这里拟好指令，复制到 AI-Team 项目的 Codex 会话执行。此页不会自动提交。</p><label for="goal">需要团队解决的问题</label><textarea id="goal" rows="2" placeholder="例如，分析本季度退款率上升的原因"></textarea><label for="source">材料文件名（放入 inbox 后填写）</label><input id="source" placeholder="例如，季度订单.csv"><label for="method">参考方法</label><select id="method"><option value="">仅使用指定材料</option>'+D.notes.map(n=>'<option value="'+e(n.page)+'">'+e(n.title)+'</option>').join('')+'</select><label for="prompt">交给主管的指令</label><textarea rows="5" readonly id="prompt"></textarea><button class="btn primary" id="copy" disabled>复制指令</button><p class="muted" id="msg" role="status"></p>');
+ const refresh=()=>{
+  const goal=$('goal').value.trim(),source=$('source').value.trim(),note=$('method').value;
+  const valid=goal&&source&&!/[\\/]/.test(source)&&!source.startsWith('.');
+  $('prompt').value=valid?'团队模式。请按 AGENTS.md 实际委派四个角色。目标为'+goal+'。业务资料仅限 '+JSON.stringify('inbox/'+source)+'。'+(note?'只参考 '+note+' 中适用的工作方法。':'')+'请独立复核关键结论，注明证据与局限。将成果和审核记录存入新的业务任务目录，更新工作台。不要对外发送。':'';
+  $('copy').disabled=!valid;$('msg').textContent=valid?'':'请填入目标和单个文件名，无需目录。'
+ };
+ ['goal','source','method'].forEach(id=>$(id).oninput=refresh);refresh();
+ $('copy').onclick=async()=>{$('prompt').select();try{await navigator.clipboard.writeText($('prompt').value);$('msg').textContent='已复制，请粘贴到 Codex。'}catch{$('msg').textContent='指令已选中，请按 ⌘C 复制。'}};
+};
+paint();
+</script></html>
