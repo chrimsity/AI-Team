@@ -95,6 +95,26 @@ def command(args, cwd, cancel, prompt='', timeout=900):
         return out.read(65536).decode('utf-8','replace').strip()
 
 
+def gate(review, source):
+    """返回 (结论, 原因)。通过须附至少一条引用，且每条引用都能在原始材料中找到。
+
+    只能证明引文存在，不能证明审核员读懂了它，也不能证明引文支持结论。
+    """
+    lines=review.strip().splitlines()
+    verdict=lines[0].strip('# *。') if lines else ''
+    if verdict not in ('通过','需修正','证据不足'):
+        return '需修正','审核意见首行格式无法识别。'
+    if verdict!='通过':
+        return verdict,'审核未通过，请查阅审核记录。'
+    quotes=[m[1] for m in (re.match(r'\s*(?:[-*]\s*)?引用[:：]\s*「(.+)」\s*$',x) for x in lines[1:]) if m]
+    if not quotes:
+        return '证据不足','审核写了通过，但没有附原文引用。'
+    for quote in quotes:
+        if len(quote.strip())<4 or quote.strip() not in source:
+            return '证据不足','审核引用过短或在原始材料中找不到。'
+    return '通过',''
+
+
 def role_call(role, context, cancel):
     file=ROOT/'.codex/agents'/(ROLES[STEPS.index(role)]+'.toml')
     spec=board.read(file)
@@ -106,6 +126,7 @@ def role_call(role, context, cancel):
             '中文 Markdown 交付，不超过 1200 字。')
     if role=='审核员':
         prompt+='先根据原始资料复核，再核对草稿。首行必须单独写 通过、需修正、证据不足 三者之一。之后写复核依据。'
+        prompt+='若结论为通过，须另起行按 引用：「原文」 的格式，逐字摘录至少一段原始材料（单行，不少于 4 个字符）。无法摘录则不得写通过。'
     if role=='知识管理员':
         prompt+='本轮只写待确认的方法建议，未提供知识库全量内容，请注明尚未做全库去重。'
     prompt+='\n任务及材料如下\n'+json.dumps(context,ensure_ascii=False)
@@ -271,12 +292,10 @@ class Queue:
                 board.store(path/'report.md',report)
             elif role=='审核员':
                 review=result
-                verdict=review.splitlines()[0].strip('# *。')
-                if verdict not in ('通过','需修正','证据不足'):
-                    verdict='需修正'
+                verdict,reason=gate(review,inputs['原始材料'])
                 self.update(j,'进行中','审核员已返回 · '+verdict,role,verdict)
                 if verdict!='通过':
-                    self.finish(j,'待核实','审核未通过，请查阅审核记录。',verdict)
+                    self.finish(j,'待核实',reason,verdict)
                     return
                 continue
             self.update(j,'进行中',role+'已提交结果',role)
