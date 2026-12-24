@@ -1,0 +1,39 @@
+{
+  "title": "装配关系不匹配",
+  "expected": "REVIEW",
+  "seal_id": "S01",
+  "groove_id": "G01",
+  "relation": {
+    "seal_id": "S02",
+    "groove_id": "G01",
+    "source": "装配图"
+  },
+  "section_mm": [
+    {
+      "value": 3.0,
+      "unit": "mm",
+      "raw_text": "3.0 mm",
+      "page": 1
+    },
+    {
+      "value": 3.0,
+      "unit": "mm",
+      "raw_text": "3.0 mm",
+      "page": 1
+    }
+  ],
+  "depth_mm": [
+    {
+      "value": 2.4,
+      "unit": "mm",
+      "raw_text": "2.4 mm",
+      "page": 1
+    },
+    {
+      "value": 2.4,
+      "unit": "mm",
+      "raw_text": "2.4 mm",
+      "page": 1
+    }
+  ]
+}

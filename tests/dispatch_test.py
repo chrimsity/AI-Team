@@ -29,6 +29,7 @@ if s.startswith("你是审核员"):
     assert "待审核草稿" in s
     out="需修正" if "bad123" in s else "通过"
     out+="\\n审核证据"
+    if "noquote" not in s: out+="\\n引用：「50000」"
 else:
     out="角色回复"+s[2:5]
 Path(args[args.index("--output-last-message")+1]).write_text(out)
@@ -54,7 +55,7 @@ Path(args[args.index("--output-last-message")+1]).write_text(out)
     assert q.jobs[late]['status']['state']=='排队中'
     q.cancel(late)
     wait(late,'已取消')
-    for goal,state in [('test','已完成'),('bad123','待核实'),('fail123','失败'),('hang','已取消')]:
+    for goal,state in [('test','已完成'),('bad123','待核实'),('noquote','待核实'),('fail123','失败'),('hang','已取消')]:
         key=q.submit(dict(base,goal=goal))
         if goal=='hang':
             wait(key,'进行中')
@@ -67,6 +68,20 @@ Path(args[args.index("--output-last-message")+1]).write_text(out)
             assert len(status['roles'])==4 and status['review']=='通过' and (folder/'notes.md').exists()
         if goal=='bad123':
             assert not (folder/'notes.md').exists() and status['review']=='需修正'
+        if goal=='noquote':
+            assert not (folder/'notes.md').exists() and status['review']=='证据不足'
         print(goal,state)
+    source='任务记录：本地脚本执行结束，模型调用次数为 0。'
+    for review,expected in [
+            ('通过\n引用：「模型调用次数为 0」','通过'),
+            ('通过','证据不足'),
+            ('通过\n没有核对原件，暂时无法确认。','证据不足'),
+            ('通过\n引用：「模型调用次数为 4」','证据不足'),
+            ('通过\n引用：「模型调用次数为 0」\n引用：「用户已确认」','证据不足'),
+            ('通过\n引用：「0」','证据不足'),
+            ('证据不足\n缺少调用记录','证据不足'),
+            ('看起来没问题','需修正'),
+            ('','需修正')]:
+        assert a.gate(review,source)[0]==expected,review
     q.stop()
     print('scheduler and mock dispatch OK')
